@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Chat Outline, Search & Bookmarks for ChatGPT, Claude & Gemini | PromptMap",
+  "short_name": "PromptMap",
+  "version": "1.0.0",
+  "description": "Instant table of contents & navigator for AI chats. Search answers, pin prompts & export Markdown. Supports DeepSeek & Perplexity.",
+  "permissions": [
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "PromptMap — Chat Outline, Search & Bookmarks",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://chat.deepseek.com/*",
+        "https://www.perplexity.ai/*",
+        "https://perplexity.ai/*"
+      ],
+      "js": [
+        "src/adapters.js",
+        "src/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

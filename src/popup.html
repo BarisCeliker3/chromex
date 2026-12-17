@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PromptMap</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172033;
+        background: #f7f8fc;
+        font-synthesis: none;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        width: 340px;
+        margin: 0;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 100% 0%, rgba(139, 92, 246, .12), transparent 42%),
+          linear-gradient(160deg, #fff 0%, #f7f8fc 75%);
+      }
+
+      .shell {
+        position: relative;
+        padding: 18px;
+        animation: popup-in .42s cubic-bezier(.22, 1, .36, 1) both;
+      }
+
+      .shell::before {
+        position: absolute;
+        content: "";
+        inset: 0 0 auto;
+        height: 3px;
+        background: linear-gradient(90deg, #6366f1, #a855f7, #22d3ee, #6366f1);
+        background-size: 250% 100%;
+        animation: gradient-flow 6s linear infinite;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 17px;
+        animation: fade-up .45s .04s both;
+      }
+
+      .brand-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        box-shadow: 0 8px 18px -8px rgba(99, 102, 241, .65);
+        transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s ease;
+      }
+
+      .brand-icon:hover {
+        transform: translateY(-2px) rotate(-4deg) scale(1.04);
+        box-shadow: 0 12px 22px -8px rgba(99, 102, 241, .7);
+      }
+
+      .brand-copy { min-width: 0; flex: 1; }
+
+      h1 {
+        margin: 0;
+        color: #111827;
+        font-size: 17px;
+        font-weight: 780;
+        letter-spacing: -.035em;
+      }
+
+      .subtitle {
+        margin: 3px 0 0;
+        color: #7b8498;
+        font-size: 11.5px;
+      }
+
+      .free-tag {
+        padding: 5px 8px;
+        border: 1px solid rgba(16, 185, 129, .16);
+        border-radius: 999px;
+        background: rgba(16, 185, 129, .08);
+        color: #059669;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .02em;
+      }
+
+      .status {
+        position: relative;
+        overflow: hidden;
+        padding: 12px 13px;
+        border: 1px solid rgba(99, 102, 241, .12);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, .76);
+        box-shadow: 0 4px 14px -10px rgba(31, 41, 55, .28);
+        color: #657187;
+        font-size: 11.5px;
+        line-height: 1.5;
+        animation: fade-up .45s .1s both;
+        transition: border-color .25s ease, box-shadow .25s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1);
+      }
+
+      .status:hover {
+        transform: translateY(-1px);
+        border-color: rgba(99, 102, 241, .28);
+        box-shadow: 0 8px 18px -12px rgba(99, 102, 241, .38);
+      }
+
+      .status-top {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 3px;
+        color: #172033;
+        font-size: 12px;
+        font-weight: 720;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #a0a9ba;
+        box-shadow: 0 0 0 3px rgba(160, 169, 186, .13);
+        transition: background .25s ease, box-shadow .25s ease;
+      }
+
+      .status.connected .status-dot {
+        background: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, .14);
+        animation: dot-pulse 2.2s ease-out infinite;
+      }
+
+      .status.error {
+        border-color: rgba(239, 68, 68, .2);
+        background: rgba(255, 247, 247, .88);
+      }
+
+      .status.error .status-dot {
+        background: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, .12);
+      }
+
+      .count {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 7px;
+        padding: 3px 7px;
+        border-radius: 7px;
+        background: rgba(99, 102, 241, .08);
+        color: #5b5fe9;
+        font-size: 10.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .primary {
+        position: relative;
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        overflow: hidden;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 11px;
+        background: linear-gradient(115deg, #5b5fe9, #7657ed 55%, #8b5cf6);
+        box-shadow: 0 8px 18px -9px rgba(91, 95, 233, .8), inset 0 1px 0 rgba(255, 255, 255, .24);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 720;
+        cursor: pointer;
+        transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s ease, opacity .2s ease;
+        animation: fade-up .45s .16s both;
+      }
+
+      .primary::after {
+        position: absolute;
+        content: "";
+        inset: 0;
+        background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.25) 48%, transparent 70%);
+        transform: translateX(-120%);
+        transition: transform .65s cubic-bezier(.22, 1, .36, 1);
+      }
+
+      .primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 22px -9px rgba(91, 95, 233, .88), inset 0 1px 0 rgba(255, 255, 255, .28);
+      }
+
+      .primary:hover:not(:disabled)::after { transform: translateX(120%); }
+      .primary:active:not(:disabled) { transform: scale(.98); }
+      .primary:disabled { opacity: .48; cursor: default; box-shadow: none; }
+
+      .primary svg { width: 15px; height: 15px; }
+
+      .settings {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 16px;
+        animation: fade-up .45s .22s both;
+      }
+
+      .settings-label {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        color: #253047;
+        font-size: 11.5px;
+        font-weight: 650;
+      }
+
+      .settings-hint { color: #8a93a4; font-size: 10px; font-weight: 450; }
+
+      .theme-select {
+        min-width: 124px;
+        padding: 7px 28px 7px 10px;
+        border: 1px solid #e3e7ef;
+        border-radius: 9px;
+        outline: none;
+        appearance: none;
+        background:
+          linear-gradient(45deg, transparent 50%, #778198 50%) calc(100% - 13px) 50% / 5px 5px no-repeat,
+          linear-gradient(135deg, #778198 50%, transparent 50%) calc(100% - 9px) 50% / 5px 5px no-repeat,
+          #fff;
+        color: #354057;
+        font: inherit;
+        font-size: 11px;
+        cursor: pointer;
+        transition: border-color .2s ease, box-shadow .25s ease, transform .25s ease;
+      }
+
+      .theme-select:focus {
+        border-color: #9b9cf4;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
+      }
+
+      .supported {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 15px 0 0;
+        animation: fade-up .45s .28s both;
+      }
+
+      .site-pill {
+        padding: 4px 7px;
+        border: 1px solid rgba(15, 23, 42, .065);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .65);
+        color: #68748a;
+        font-size: 9.5px;
+        font-weight: 600;
+        transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), border-color .2s ease, color .2s ease, background .2s ease;
+      }
+
+      .site-pill:hover {
+        transform: translateY(-2px);
+        border-color: rgba(99, 102, 241, .22);
+        background: #fff;
+        color: #5b5fe9;
+      }
+
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 14px;
+        padding-top: 11px;
+        border-top: 1px solid rgba(15, 23, 42, .07);
+        color: #8a93a4;
+        font-size: 10px;
+        animation: fade-up .45s .34s both;
+      }
+
+      footer svg {
+        width: 13px;
+        height: 13px;
+        flex-shrink: 0;
+        color: #10a87a;
+      }
+
+      @keyframes popup-in {
+        from { opacity: 0; transform: translateY(8px) scale(.97); }
+        to { opacity: 1; transform: none; }
+      }
+
+      @keyframes fade-up {
+        from { opacity: 0; transform: translateY(9px); }
+        to { opacity: 1; transform: none; }
+      }
+
+      @keyframes gradient-flow { to { background-position: 250% 0; } }
+
+      @keyframes dot-pulse {
+        0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .35); }
+        75%, 100% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: .01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: .01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <img class="brand-icon" src="../icons/icon48.png" alt="">
+        <div class="brand-copy">
+          <h1>PromptMap</h1>
+          <p class="subtitle">Your AI conversation navigator</p>
+        </div>
+        <span class="free-tag">FREE</span>
+      </header>
+
+      <section class="status" id="status" role="status" aria-live="polite">
+        <div class="status-top"><span class="status-dot"></span><strong id="statusTitle">Checking this tab…</strong></div>
+        <span id="statusText">PromptMap works on supported AI chat pages.</span>
+        <span class="count" id="count" hidden></span>
+      </section>
+
+      <button class="primary" id="toggle" type="button" disabled>
+        <svg id="toggleIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span id="toggleText">Toggle navigator</span>
+      </button>
+
+      <label class="settings" for="theme">
+        <span class="settings-label">Appearance<span class="settings-hint">Choose your preferred style</span></span>
+        <select class="theme-select" id="theme">
+          <option value="auto">Match page</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+
+      <div class="supported" aria-label="Supported AI platforms">
+        <span class="site-pill">ChatGPT</span>
+        <span class="site-pill">Claude</span>
+        <span class="site-pill">Gemini</span>
+        <span class="site-pill">DeepSeek</span>
+        <span class="site-pill">Perplexity</span>
+      </div>
+
+      <footer>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Free & private. Your chats stay in your browser.</span>
+      </footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
