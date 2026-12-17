@@ -31,7 +31,8 @@
     renderedIds: new Set(),
     lastRenderSignature: "",
     lastCount: 0,
-    poppedPin: null
+    poppedPin: null,
+    extensionContextInvalidated: false
   };
 
   function getChatKey() {
@@ -167,7 +168,24 @@
     return detectPageDark() ? "dark" : "light";
   }
 
+  function reportStorageError(operation, error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/extension context invalidated/i.test(message)) {
+      state.extensionContextInvalidated = true;
+      if (!state.contextInvalidatedNoticeShown) {
+        state.contextInvalidatedNoticeShown = true;
+        console.warn("PromptMap was reloaded. Refresh this chat tab to reconnect it.");
+        showToast("PromptMap updated — reload this chat tab");
+      }
+      return;
+    }
+
+    console.error(`PromptMap could not ${operation}:`, error);
+    showToast("Could not save PromptMap settings");
+  }
+
   async function loadStorage() {
+    if (state.extensionContextInvalidated) return;
     try {
       const data = await chrome.storage.local.get([STORAGE_KEYS.SETTINGS, STORAGE_KEYS.PINS]);
       if (data[STORAGE_KEYS.SETTINGS]) {
@@ -179,12 +197,12 @@
         state.pinsByChat = data[STORAGE_KEYS.PINS];
       }
     } catch (error) {
-      console.error("PromptMap could not load local settings:", error);
-      showToast("Could not load saved settings");
+      reportStorageError("load local settings", error);
     }
   }
 
   async function saveSettings() {
+    if (state.extensionContextInvalidated) return;
     try {
       await chrome.storage.local.set({
         [STORAGE_KEYS.SETTINGS]: {
@@ -193,19 +211,18 @@
         }
       });
     } catch (error) {
-      console.error("PromptMap could not save local settings:", error);
-      showToast("Could not save settings");
+      reportStorageError("save local settings", error);
     }
   }
 
   async function savePins() {
+    if (state.extensionContextInvalidated) return;
     try {
       await chrome.storage.local.set({
         [STORAGE_KEYS.PINS]: state.pinsByChat
       });
     } catch (error) {
-      console.error("PromptMap could not save pinned prompts:", error);
-      showToast("Could not save pinned prompts");
+      reportStorageError("save pinned prompts", error);
     }
   }
 
