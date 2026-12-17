@@ -29,7 +29,7 @@ PromptMap does not send chat content or browsing data to a server. It reads visi
 
 The extension does not use analytics, advertising, remote code, or third-party APIs.
 
-The public privacy policy is published at [PromptMap Privacy Policy](https://barisceliker3.github.io/PromptMap/privacy.html) after the GitHub Pages deployment completes.
+The public privacy policy is published at [PromptMap Privacy Policy](https://barisceliker3.github.io/chromex/privacy.html).
 
 ## Permissions
 
