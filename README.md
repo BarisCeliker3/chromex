@@ -12,6 +12,8 @@ PromptMap is a free Chrome extension that adds a navigable outline to long AI ch
 
 AI websites can change their page structure at any time. If a conversation is not detected, reload the page; a site update may require an adapter adjustment.
 
+After reloading or updating PromptMap from `chrome://extensions`, refresh any already-open AI chat tabs so their content scripts reconnect.
+
 ## Install for development
 
 1. Open `chrome://extensions` in Chrome.
